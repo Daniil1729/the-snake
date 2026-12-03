@@ -67,9 +67,12 @@ class Apple(GameObject):
     генерирует случайную позицию яблока.
     """
 
-    def __init__(self, body_color=APPLE_COLOR):
+    def __init__(
+            self, body_color=APPLE_COLOR,
+            occupied_coordinates=(CENTER_SCREEN,),
+    ):
         super().__init__(body_color)
-        self.position = self.randomize_position(occupied_coordinates=set())
+        self.randomize_position(occupied_coordinates)
 
     def randomize_position(self, occupied_coordinates):
         """Генерирует случайную позицию яблока в пределах игрового поля.
@@ -83,7 +86,7 @@ class Apple(GameObject):
                 randint(0, GRID_HEIGHT - 1) * GRID_SIZE,
             )
             if self.position not in occupied_coordinates:
-                return self.position
+                break
 
     def draw(self):
         """Отрисовывает яблоко на игровом поле.
@@ -106,7 +109,7 @@ class Snake(GameObject):
     def __init__(self, body_color=SNAKE_COLOR, head_color=HEAD_COLOR):
         super().__init__(body_color)
         self.length = 1
-        self.positions = [CENTER_SCREEN]
+        self.positions = [self.position]
         self.direction = RIGHT
         self.next_direction = None
         self.head_color = head_color
@@ -122,8 +125,6 @@ class Snake(GameObject):
         на столкновение головы с телом.
         При столкновении вызвает метод reset.
         """
-        self.update_direction()
-
         head_x, head_y = self.get_head_position()
         dir_x, dir_y = self.direction
 
@@ -169,7 +170,7 @@ class Snake(GameObject):
         начальные параметры и случайное направление.
         """
         self.length = 1
-        self.positions = [CENTER_SCREEN]
+        self.positions = [self.position]
         self.direction = choice([RIGHT, LEFT, UP, DOWN])
 
 
@@ -205,24 +206,22 @@ def main():
     # Инициализация PyGame:
     pg.init()
     # Тут нужно создать экземпляры классов.
-    apple = Apple(APPLE_COLOR)
-    snake = Snake(SNAKE_COLOR)
+    apple = Apple()
+    snake = Snake()
 
     while True:
 
         handle_keys(snake)
         snake.update_direction()
         snake.move()
-        occupied_coordinates = set(snake.positions)
 
         if snake.get_head_position() in snake.positions[1:]:
             snake.reset()
-            occupied_coordinates = set(snake.positions)
-            apple.position = apple.randomize_position(occupied_coordinates)
+            apple.randomize_position(snake.positions)
 
         if snake.get_head_position() == apple.position:
             snake.length += 1
-            apple.position = apple.randomize_position(occupied_coordinates)
+            apple.randomize_position(snake.positions)
 
         screen.fill(BOARD_BACKGROUND_COLOR)
         snake.draw()
