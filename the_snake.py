@@ -141,17 +141,12 @@ class Snake(GameObject):
         self.positions.insert(0, new_head)
 
         if len(self.positions) > self.length:
-            self.last = self.positions[-1]
             self.positions.pop()
 
     def draw(self):
         """Отрисовывает змейку на экране:
         тело и голову с отдельным цветом.
         """
-        if self.last:
-            last_rect = pg.Rect(self.last, (GRID_SIZE, GRID_SIZE))
-            pg.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
-
         for position in self.positions[1:]:
             rect = pg.Rect(position, (GRID_SIZE, GRID_SIZE))
             pg.draw.rect(screen, self.body_color, rect)
@@ -219,7 +214,7 @@ def main():
             snake.reset()
             apple.randomize_position(snake.positions)
 
-        if snake.get_head_position() == apple.position:
+        elif snake.get_head_position() == apple.position:
             snake.length += 1
             apple.randomize_position(snake.positions)
 
